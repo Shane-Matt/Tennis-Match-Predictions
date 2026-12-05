@@ -1,0 +1,5 @@
+pandas
+numpy
+scikit-learn
+joblib
+# Install by pip install -r requirements.txt

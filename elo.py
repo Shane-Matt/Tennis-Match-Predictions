@@ -5,7 +5,7 @@ matches2023 = pd.read_csv("data/atp_matches_2023.csv")
 matches2022 = pd.read_csv("data/atp_matches_2022.csv")
 matches2021 = pd.read_csv("data/atp_matches_2021.csv")
 matches2020 = pd.read_csv("data/atp_matches_2020.csv")
-combined_matches = pd.concat([matches2020, matches2021, matches2022, matches2023, matches2024])
+combined_matches = pd.concat([matches2020, matches2021, matches2022, matches2023, matches2024], ignore_index=True)
 
 
 #Need elo ratings to be in order though of when matches are played at, as this changes elo, (when no order "sinners" elo = 1993.49, with round order went to 1999.64 )
@@ -27,6 +27,7 @@ round_order = {
 
 combined_matches["round_number"] = combined_matches["round"].map(round_order)
 sorted_matches = combined_matches.sort_values(["tourney_date", "tourney_id", "round_number"])
+sorted_matches = sorted_matches.reset_index(drop=True)
 
 
 #Create elo dictionary, to then make each player have a elo
@@ -70,4 +71,3 @@ for index, row in sorted_matches.iterrows():
   new_winner_rating, new_loser_rating = update_elo(winner_rating, loser_rating)
   elo_ratings[winner] = new_winner_rating
   elo_ratings[loser] = new_loser_rating
-
