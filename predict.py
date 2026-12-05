@@ -2,16 +2,10 @@ import pandas as pd
 import joblib
 from datetime import datetime
 #adding elo
-from elo import calculate_win_probability, sorted_matches
+from elo import sorted_matches
 from features import calculate_match_features
 
-
-matches2024 = pd.read_csv("data/atp_matches_2024.csv")
-matches2023 = pd.read_csv("data/atp_matches_2023.csv")
-matches2022 = pd.read_csv("data/atp_matches_2022.csv")
-matches2021 = pd.read_csv("data/atp_matches_2021.csv")
-matches2020 = pd.read_csv("data/atp_matches_2020.csv")
-combined_matches = pd.concat([matches2020, matches2021, matches2022, matches2023, matches2024])
+combined_matches = sorted_matches.copy()
 
 #Trained machine model
 saved_model = joblib.load("models/tennis_model.joblib")
@@ -24,7 +18,7 @@ feature_columns = saved_model["feature_columns"]
 # Look to learning-notes for initial learning of my code: i want to introduce two seperate players so can find win average
 # between them on certain courts or in general and then change percentages against a certain player
 
-available_players = set(combined_matches["winner_name"].str.lower().str.strip()) | (combined_matches["loser_name"].str.lower().str.strip())
+available_players = set(combined_matches["winner_name"].str.lower().str.strip()) | set(combined_matches["loser_name"].str.lower().str.strip())
 
 player1 = input("Enter player 1's name: ").lower().strip()
 player2 = input("Enter player 2's name: ").lower().strip()
@@ -36,6 +30,10 @@ if player1 not in available_players:
 if player2 not in available_players:
     print("Player 2 not in playerlist")
     raise SystemExit
+
+if player1 == player2:
+  print("Please select 2 different players")
+  raise SystemExit
 
 
 surfaces = ["Hard", "Clay", "Grass"]
@@ -110,7 +108,7 @@ elif time_choice == 2:
 
     
     filtered_matches = combined_matches[(combined_matches["year"] == selected_year) & (combined_matches["month"] == selected_month)]
-    print (f"\nHISTORICAL STATISTICS - {selected_month} {selected_year}")
+    print (f"\nHISTORICAL STATISTICS - {month_name} {selected_year}")
     
 elif time_choice == 3:
     filtered_matches = combined_matches
@@ -145,8 +143,8 @@ if total_player1_wins + total_player1_losses > 0:
 
 
 else: 
-    print("No matches were found in the selected time")
-    raise SystemExit
+    print(player1, "No matches were recorded in the selected time")
+    
 
 if total_player2_wins + total_player2_losses > 0:
 
@@ -163,6 +161,8 @@ if total_player2_wins + total_player2_losses > 0:
             print(surface, f"{win_percentage:.2f}")
         else:
             print(surface, "No matches played")
+else: 
+     print(player2, "No matches were recorded in the selected time")
 
 
 
@@ -188,8 +188,8 @@ if total_player1_wins + total_player1_losses + total_player2_wins + total_player
 
 
 else: 
-    print("No matches were found in the selected time")
-    raise SystemExit
+      print("Neither players' matches were recorded in the selected time")
+   
 
 
 #now to use my machine learning code
